@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, doc, onSnapshot, query, setDoc, where } from "firebase/firestore";
-import { Alert, Box, Button, Card, CardContent, CircularProgress, Grid, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, CircularProgress, Grid, TextField, Typography, Chip } from "@mui/material";
 import { auth, db } from "src/configs/firebaseConfig";
 
 export default function ExamRoster() {
@@ -103,13 +103,20 @@ export default function ExamRoster() {
     <Card><CardContent>
       <Typography variant="h6" sx={{ mb: 2 }}>Students in this class</Typography>
       {!roster.length ? <Typography color="text.secondary">No students match this grade type, grade, and class name yet.</Typography> : <Grid container spacing={2}>
-        {roster.map((student) => <Grid item xs={12} sm={6} md={4} key={student.id}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Typography sx={{ flex: 1 }}>{student.name || "Student"}</Typography>
-            <TextField label={`Score / ${exam.maxScore}`} type="number" size="small" inputProps={{ min: 0, max: Number(exam.maxScore), step: "any" }} value={scores[student.id] ?? ""} onChange={(event) => setScores((current) => ({ ...current, [student.id]: event.target.value }))} />
-            {results[student.id] && <Link href={`/students/${student.id}`} passHref legacyBehavior><Button component="a" size="small">Profile</Button></Link>}
-          </Box>
-        </Grid>)}
+        {roster.map((student) => {
+          const score = scores[student.id] ?? "";
+          const hasRecordedScore = results[student.id]?.score !== undefined && results[student.id]?.score !== null && String(results[student.id].score) === String(score);
+          const hasUnsavedScore = score !== "" && !hasRecordedScore;
+          const statusColor = hasRecordedScore ? "success" : hasUnsavedScore ? "warning" : "default";
+          return <Grid item xs={12} sm={6} md={4} key={student.id}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <Typography sx={{ flex: 1, color: hasRecordedScore ? "success.main" : hasUnsavedScore ? "warning.dark" : "text.primary", fontWeight: hasRecordedScore || hasUnsavedScore ? 600 : 400 }}>{student.name || "Student"}</Typography>
+              <TextField label={`Score / ${exam.maxScore}`} type="number" size="small" color={statusColor === "default" ? "primary" : statusColor} focused={statusColor !== "default"} inputProps={{ min: 0, max: Number(exam.maxScore), step: "any" }} value={score} onChange={(event) => setScores((current) => ({ ...current, [student.id]: event.target.value }))} />
+              <Chip size="small" label={hasRecordedScore ? "Recorded" : hasUnsavedScore ? "Not saved" : "Missing"} color={statusColor} variant={statusColor === "default" ? "outlined" : "filled"} />
+              {results[student.id] && <Link href={`/students/${student.id}`} passHref legacyBehavior><Button component="a" size="small">Profile</Button></Link>}
+            </Box>
+          </Grid>;
+        })}
       </Grid>}
       {roster.length > 0 && <Button variant="contained" sx={{ mt: 3 }} onClick={saveResults} disabled={saving}>{saving ? "Saving…" : "Save results"}</Button>}
     </CardContent></Card>
