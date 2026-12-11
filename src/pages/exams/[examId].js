@@ -112,7 +112,7 @@ export default function ExamRoster() {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <Typography sx={{ flex: 1, color: hasRecordedScore ? "success.main" : hasUnsavedScore ? "warning.dark" : "text.primary", fontWeight: hasRecordedScore || hasUnsavedScore ? 600 : 400 }}>{student.name || "Student"}</Typography>
               <TextField label={`Score / ${exam.maxScore}`} type="number" size="small" color={statusColor === "default" ? "primary" : statusColor} focused={statusColor !== "default"} inputProps={{ min: 0, max: Number(exam.maxScore), step: "any" }} value={score} onChange={(event) => setScores((current) => ({ ...current, [student.id]: event.target.value }))} />
-              <Chip size="small" label={hasRecordedScore ? "Recorded" : hasUnsavedScore ? "Not saved" : "Missing"} color={statusColor} variant={statusColor === "default" ? "outlined" : "filled"} />
+              {/* <Chip size="small" label={hasRecordedScore ? "Recorded" : hasUnsavedScore ? "Not saved" : "Missing"} color={statusColor} variant={statusColor === "default" ? "outlined" : "filled"} /> */}
               {results[student.id] && <Link href={`/students/${student.id}`} passHref legacyBehavior><Button component="a" size="small">Profile</Button></Link>}
             </Box>
           </Grid>;
